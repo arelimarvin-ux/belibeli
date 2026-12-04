@@ -1,0 +1,5 @@
+<?php $title='Laporan Penjualan';require 'config.php';$u=need('penjual');$s=store_of($u['id']);
+$q=$pdo->prepare("SELECT COUNT(*) orders_count,COALESCE(SUM(total),0) gross FROM orders WHERE store_id=? AND status='selesai'");$q->execute([$s['id']]);$sum=$q->fetch();
+$q=$pdo->prepare("SELECT DATE(created_at) tanggal,COUNT(*) jumlah,SUM(total) pendapatan FROM orders WHERE store_id=? AND status='selesai' GROUP BY DATE(created_at) ORDER BY tanggal DESC LIMIT 30");$q->execute([$s['id']]);$rows=$q->fetchAll();require 'header.php';?>
+<h2>Laporan Penjualan</h2><div class="grid"><div class="card"><small class="muted">Pesanan selesai</small><h2><?=$sum['orders_count']?></h2></div><div class="card"><small class="muted">Total pendapatan kotor</small><h2><?=rp($sum['gross'])?></h2></div></div>
+<div class="card"><h3>Rekap harian (30 hari terakhir)</h3><table><tr><th>Tanggal</th><th>Pesanan</th><th>Pendapatan</th></tr><?php foreach($rows as $r):?><tr><td><?=$r['tanggal']?></td><td><?=$r['jumlah']?></td><td><?=rp($r['pendapatan'])?></td></tr><?php endforeach;?></table></div><?php require 'footer.php';?>

@@ -1,0 +1,5 @@
+<?php $title='Wishlist';require 'config.php';$u=need('pembeli');
+if(isset($_GET['add'])){$pid=(int)$_GET['add'];$q=$pdo->prepare('INSERT IGNORE INTO wishlists(user_id,product_id) SELECT ?,id FROM products WHERE id=? AND is_active=1');$q->execute([$u['id'],$pid]);go('wishlist.php');}
+if(isset($_GET['del'])){$pdo->prepare('DELETE FROM wishlists WHERE id=? AND user_id=?')->execute([(int)$_GET['del'],$u['id']]);go('wishlist.php');}
+$q=$pdo->prepare('SELECT w.id wid,p.*,s.name store FROM wishlists w JOIN products p ON p.id=w.product_id JOIN stores s ON s.id=p.store_id WHERE w.user_id=? ORDER BY w.id DESC');$q->execute([$u['id']]);$rows=$q->fetchAll();require 'header.php';?>
+<h2>Wishlist Saya</h2><div class="grid"><?php foreach($rows as $p):?><div class="prod"><a href="product.php?id=<?=$p['id']?>"><img src="<?=img($p['image'])?>"><div><b><?=e($p['name'])?></b><br><span class="price"><?=rp($p['price'])?></span></div></a><p style="padding:0 12px"><a href="?del=<?=$p['wid']?>">Hapus dari wishlist</a></p></div><?php endforeach;?></div><?php if(!$rows)echo '<p class="muted">Wishlist masih kosong.</p>';require 'footer.php';?>

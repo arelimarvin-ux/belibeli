@@ -1,0 +1,14 @@
+<?php
+$title='Keranjang'; require 'config.php'; $u=need('pembeli');
+if($_SERVER['REQUEST_METHOD']==='POST'){
+  $action=$_POST['action']??'update';
+  if($action==='remove'){$pdo->prepare('DELETE FROM cart_items WHERE id=? AND user_id=?')->execute([(int)($_POST['cart_id']??0),$u['id']]);flash('Produk dihapus dari keranjang.');go('cart.php');}
+  foreach($_POST['qty']??[] as $id=>$qty){$q=$pdo->prepare('UPDATE cart_items c JOIN products p ON p.id=c.product_id SET c.qty=LEAST(GREATEST(1,?),GREATEST(1,p.stock)) WHERE c.id=? AND c.user_id=?');$q->execute([(int)$qty,(int)$id,$u['id']]);}
+  flash('Keranjang berhasil diperbarui.');go('cart.php');
+}
+$q=$pdo->prepare("SELECT c.id cid,c.qty,p.id product_id,p.name,p.price,p.stock,p.image,p.is_active,p.qris_image,s.name store,s.status store_status FROM cart_items c JOIN products p ON p.id=c.product_id JOIN stores s ON s.id=p.store_id WHERE c.user_id=? ORDER BY c.id DESC");$q->execute([$u['id']]);$rows=$q->fetchAll();$total=0;require 'header.php';?>
+<h2>Keranjang Belanja</h2>
+<?php if(!$rows):?><div class="card">Keranjang masih kosong. <a href="index.php">Mulai belanja</a></div><?php else:?><form method="post"><?=csrf_field()?><input type="hidden" name="action" value="update"><div style="overflow-x:auto"><table><tr><th>Produk</th><th>Toko</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th><th>Aksi</th></tr><?php foreach($rows as $r):$qty=max(1,min((int)$r['qty'],max(1,(int)$r['stock'])));$sub=(float)$r['price']*$qty;$total+=$sub;?><tr><td><div style="display:flex;align-items:center;gap:10px"><img src="<?=img($r['image'])?>" width="58" height="58" style="object-fit:cover;border-radius:8px" alt=""><div><b><?=e($r['name'])?></b><br><small class="muted">Stok: <?=$r['stock']?></small><?php if(!$r['is_active']||$r['store_status']!=='aktif'):?><br><small style="color:#a33">Produk tidak tersedia</small><?php endif;?></div></div></td><td><?=e($r['store'])?></td><td><?=rp($r['price'])?></td><td><input style="max-width:85px" type="number" min="1" max="<?=max(1,(int)$r['stock'])?>" name="qty[<?=$r['cid']?>]" value="<?=$qty?>"></td><td><?=rp($sub)?></td><td><button class="btn sm red" type="submit" form="remove<?=$r['cid']?>">Hapus</button></td></tr><?php endforeach;?></table></div>
+<p>Total belanja: <b class="price"><?=rp($total)?></b></p><button class="btn light" style="border:1px solid var(--army)">Perbarui Keranjang</button> <a class="btn" href="checkout.php">Lanjut Checkout</a></form>
+<?php foreach($rows as $r): ?><form id="remove<?=$r['cid']?>" method="post" style="display:none"><?=csrf_field()?><input type="hidden" name="action" value="remove"><input type="hidden" name="cart_id" value="<?=$r['cid']?>"></form><?php endforeach; ?><?php endif;?>
+<?php require 'footer.php'; ?>

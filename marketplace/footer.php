@@ -1,0 +1,1 @@
+</main><footer class="foot"><div class="wrap">© <?=date('Y')?> Belibeli Marketplace · Belanja mudah, pilihan melimpah.</div></footer></body></html>

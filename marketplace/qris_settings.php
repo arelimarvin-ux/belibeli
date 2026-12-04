@@ -1,0 +1,1 @@
+<?php require_once __DIR__.'/config.php'; need('admin'); flash('QRIS tidak lagi diatur dari dashboard admin. Penjual mengunggah QRIS pada halaman Produk saat menambah atau mengedit produk.'); go('admin.php');

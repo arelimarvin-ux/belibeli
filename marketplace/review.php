@@ -1,0 +1,3 @@
+<?php require 'config.php';$u=need('pembeli');if($_SERVER['REQUEST_METHOD']!=='POST')go('orders.php');$item=(int)($_POST['order_item_id']??0);$rating=max(1,min(5,(int)($_POST['rating']??5)));$comment=trim($_POST['comment']??'');
+$q=$pdo->prepare("SELECT oi.*,o.buyer_id,o.status FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE oi.id=? AND o.buyer_id=? AND o.status='selesai'");$q->execute([$item,$u['id']]);$r=$q->fetch();
+if($r&&$r['product_id']&&$comment){$pdo->prepare('INSERT IGNORE INTO reviews(user_id,product_id,order_item_id,rating,comment) VALUES(?,?,?,?,?)')->execute([$u['id'],$r['product_id'],$item,$rating,$comment]);flash('Terima kasih, ulasan produk berhasil dikirim.');}else flash('Ulasan tidak dapat disimpan.');go('orders.php');?>
